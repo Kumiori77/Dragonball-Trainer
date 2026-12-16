@@ -480,6 +480,110 @@
           font-size: 16px;
         }
       }
+
+      /* Match information uses the existing card design. */
+      .arena .grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .fighter {
+        align-content: start;
+        min-width: 0;
+      }
+      .fighter .slot {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .enemy-info {
+        display: grid;
+        gap: 8px;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        min-width: 0;
+      }
+      .enemy-skills {
+        display: grid;
+        gap: 4px;
+      }
+      .enemy-skill {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        align-items: center;
+        padding: 6px 7px;
+        background: #1b2a3b;
+        border-radius: 7px;
+        font-size: 13px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+      .enemy-skill small {
+        display: block;
+        font-size: 11px;
+      }
+      .enemy-damage {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .enemy-damage b {
+        color: #ffb19d;
+        font-size: 15px;
+      }
+      .estimated {
+        color: #ffd38c;
+        font-size: 10px;
+        white-space: nowrap;
+      }
+      .team-hp {
+        font-variant-numeric: tabular-nums;
+      }
+      .reserve-info summary {
+        font-size: 12px;
+      }
+      .reserve-card {
+        display: grid;
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      .reserve-card > .row {
+        font-size: 12px;
+      }
+      .reserve-card > .row small {
+        font-variant-numeric: tabular-nums;
+      }
+      .enemy .bar > i:not(.low) {
+        background: linear-gradient(90deg, #d07865, #ffb19d);
+      }
+      @media (max-width: 660px) {
+        .enemy-skill {
+          font-size: 11px;
+          padding: 5px 4px;
+          gap: 4px;
+        }
+        .enemy-damage b {
+          font-size: 13px;
+        }
+        .enemy-skill small {
+          font-size: 10px;
+        }
+        .enemy-info h3 {
+          font-size: 12px;
+        }
+        .enemy-info small {
+          font-size: 11px;
+        }
+        .enemy-info .row {
+          gap: 4px;
+        }
+        .current-hp {
+          font-size: 22px;
+        }
+        .max-hp {
+          font-size: 11px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -10495,6 +10599,7 @@
           level: "hard",
           model: "v3",
           style: "random",
+          enemyInfo: "full",
           manual: false,
           tie: "random",
           a: [14, 7, 45],
@@ -10525,7 +10630,7 @@
           valid = new Set(settings.a).size === 3 && total <= settings.limit;
         let bv =
           new Set(settings.b).size === 3 && sum(settings.b) <= settings.limit;
-        app.innerHTML = `<div class="panel row"><div><div class="eyebrow">MATCH CONFIGURATION</div><h2>팀 편성</h2><p class="muted">v0.3.1 · 51종 자유 선택 · 3인 대전 · 아이템별 4개, 팀 사용권 총 4회</p></div><span class="tag">Ver2 / Ver3 선택 가능</span></div><div class="panel section"><div class="grid setup-grid"><div class="field"><label>팀 HP 제한</label><input id="limit" type="number" min="21000" max="108000" step="1000" value="${settings.limit}"><div class="row">${[56000, 60000, 70000, 75000, 76000].map((n) => `<button class="small ${settings.limit === n ? "selected" : ""}" data-cap="${n}">${fmt(n)}</button>`).join("")}</div></div><div class="stack"><div class="field"><label>훈련 모드</label><select id="timed"><option value="1" ${settings.timed ? "selected" : ""}>실전 · 100초</option><option value="0" ${!settings.timed ? "selected" : ""}>자유 연습 · 무제한</option></select></div><div class="field"><label for="model">AI 모델</label><select id="model"><option value="v2" ${settings.model === "v2" ? "selected" : ""}>Ver2 · 혼합 전략 / 2턴 탐색</option><option value="v3" ${settings.model === "v3" ? "selected" : ""}>Ver3 · 실제 대회 데이터 기반</option></select><small>${settings.model === "v2" ? "기존 혼합 전략 및 경기 중 행동 적응" : "30경기 기반 행동 확률 및 라인업 반영"}</small></div><div class="field"><label>AI 난이도</label><select id="level">${[
+        app.innerHTML = `<div class="panel row"><div><div class="eyebrow">MATCH CONFIGURATION</div><h2>팀 편성</h2><p class="muted">v0.3.2 · 51종 자유 선택 · 3인 대전 · 아이템별 4개, 팀 사용권 총 4회</p></div><span class="tag">Ver2 / Ver3 선택 가능</span></div><div class="panel section"><div class="grid setup-grid"><div class="field"><label>팀 HP 제한</label><input id="limit" type="number" min="21000" max="108000" step="1000" value="${settings.limit}"><div class="row">${[56000, 60000, 70000, 75000, 76000].map((n) => `<button class="small ${settings.limit === n ? "selected" : ""}" data-cap="${n}">${fmt(n)}</button>`).join("")}</div></div><div class="stack"><div class="field"><label>훈련 모드</label><select id="timed"><option value="1" ${settings.timed ? "selected" : ""}>실전 · 100초</option><option value="0" ${!settings.timed ? "selected" : ""}>자유 연습 · 무제한</option></select></div><div class="field"><label for="model">AI 모델</label><select id="model"><option value="v2" ${settings.model === "v2" ? "selected" : ""}>Ver2 · 혼합 전략 / 2턴 탐색</option><option value="v3" ${settings.model === "v3" ? "selected" : ""}>Ver3 · 실제 대회 데이터 기반</option></select><small>${settings.model === "v2" ? "기존 혼합 전략 및 경기 중 행동 적응" : "30경기 기반 행동 확률 및 라인업 반영"}</small></div><div class="field"><label>AI 난이도</label><select id="level">${[
           ["hard", "상급 · 2턴 탐색"],
           ["normal", "중급 · 혼합전략"],
           ["easy", "초급 · 기본 공격"],
@@ -10548,7 +10653,7 @@
           )
           .join(
             "",
-          )}</select></div><div class="field"><label>최초 HP 동률</label><select id="tie"><option value="random" ${settings.tie === "random" ? "selected" : ""}>랜덤</option><option value="me" ${settings.tie === "me" ? "selected" : ""}>우리 먼저 입장</option><option value="ai" ${settings.tie === "ai" ? "selected" : ""}>상대 먼저 입장</option></select></div></div></div></div><div class="grid setup-grid section">${teamPanel("a", "우리 팀", settings.al, total, valid)}<div class="panel stack"><div class="row"><h2>상대 팀</h2><button id="manual" class="small">${settings.manual ? "직접 편성 중" : "자동 편성 중"}</button></div>${settings.manual ? teamFields("b", settings.bl) + `<div class="row"><span>합계</span><b class="${bv ? "green" : "red"}">${fmt(sum(settings.b))} / ${fmt(settings.limit)}</b></div>` : `<p class="muted">${settings.model === "v3" ? "실제 대회 승리 조합 또는 HP 제한에 맞는 강한 조합" : "HP 제한에 맞는 기존 알고리즘 조합"}을 무작위로 선택합니다. 선봉은 경기 시작 후, 대기 선수는 출전할 때 공개됩니다.</p>`}</div></div><div class="panel section stack"><div class="notice">실제 대회 로그로 공격력 5개를 확인했습니다. 나머지 미확인 공격력은 추정값입니다. 도감에서 확인할 수 있습니다. 이미지 자산이 없어 현재는 텍스트 기반 캐릭터 패널을 사용합니다.</div><button class="primary" id="start" ${valid && (!settings.manual || bv) ? "" : "disabled"}>대전 시작</button>${game ? '<button id="resume">진행 중 경기 / 결과로 돌아가기</button>' : ""}</div>`;
+          )}</select></div><div class="field"><label for="enemyInfo">상대 전투 정보</label><select id="enemyInfo"><option value="full" ${settings.enemyInfo === "full" ? "selected" : ""}>공개 · 전체 HP / 기술 공격력</option><option value="hidden" ${settings.enemyInfo === "hidden" ? "selected" : ""}>비공개 · 실전 모드</option></select><small>공개 모드에서도 상대의 이번 턴 행동은 보이지 않습니다.</small></div><div class="field"><label>최초 HP 동률</label><select id="tie"><option value="random" ${settings.tie === "random" ? "selected" : ""}>랜덤</option><option value="me" ${settings.tie === "me" ? "selected" : ""}>우리 먼저 입장</option><option value="ai" ${settings.tie === "ai" ? "selected" : ""}>상대 먼저 입장</option></select></div></div></div></div><div class="grid setup-grid section">${teamPanel("a", "우리 팀", settings.al, total, valid)}<div class="panel stack"><div class="row"><h2>상대 팀</h2><button id="manual" class="small">${settings.manual ? "직접 편성 중" : "자동 편성 중"}</button></div>${settings.manual ? teamFields("b", settings.bl) + `<div class="row"><span>합계</span><b class="${bv ? "green" : "red"}">${fmt(sum(settings.b))} / ${fmt(settings.limit)}</b></div>` : `<p class="muted">${settings.model === "v3" ? "실제 대회 승리 조합 또는 HP 제한에 맞는 강한 조합" : "HP 제한에 맞는 기존 알고리즘 조합"}을 무작위로 선택합니다. ${settings.enemyInfo === "full" ? "경기 시작 후 상대 전체 편성과 전투 수치가 공개됩니다." : "선봉은 경기 시작 후, 대기 선수는 출전할 때 공개됩니다."}</p>`}</div></div><div class="panel section stack"><div class="notice">실제 대회 로그로 공격력 5개를 확인했습니다. 나머지 미확인 공격력은 추정값입니다. 도감에서 확인할 수 있습니다. 이미지 자산이 없어 현재는 텍스트 기반 캐릭터 패널을 사용합니다.</div><button class="primary" id="start" ${valid && (!settings.manual || bv) ? "" : "disabled"}>대전 시작</button>${game ? '<button id="resume">진행 중 경기 / 결과로 돌아가기</button>' : ""}</div>`;
         $("#limit").onchange = (e) => {
           settings.limit = Math.max(0, Number(e.target.value) || 0);
           setup();
@@ -10567,6 +10672,10 @@
         };
         $("#level").onchange = (e) => (settings.level = e.target.value);
         $("#style").onchange = (e) => (settings.style = e.target.value);
+        $("#enemyInfo").onchange = (e) => {
+          settings.enemyInfo = e.target.value;
+          setup();
+        };
         $("#tie").onchange = (e) => (settings.tie = e.target.value);
         $("#manual").onclick = () => {
           settings.manual = !settings.manual;
@@ -10731,6 +10840,14 @@
         timer = setInterval(tick, 200);
         tick();
       }
+      // Visibility is a presentation setting only, fixed to the match configuration.
+      function enemyInfoVisible() {
+        return game?.config?.enemyInfo !== "hidden";
+      }
+      function enemySkills(c, kai = false) {
+        let d = C(c.id);
+        return `<div class="enemy-skills" aria-label="${esc(d.name)} 공격력">${d.skills.map((k, i) => `<div class="enemy-skill"><div><span>${esc(k.name)}</span>${k.estimated ? ' <span class="estimated">추정</span>' : ""}${i === 2 ? `<small>반동 ${fmt(recoil(c, i))}${d.recoilEstimated ? " (추정)" : ""}</small>` : ""}</div><div class="enemy-damage"><b>${fmt(k.damage)}</b>${kai ? `<small class="orange">계왕권 ${fmt(Math.round(k.damage * 1.3))}</small>` : ""}</div></div>`).join("")}</div>`;
+      }
       function fighter(p, enemy) {
         let c = active(p),
           d = C(c.id),
@@ -10742,7 +10859,8 @@
             ]
               .filter(Boolean)
               .join(" · ") || "없음";
-        return `<div class="fighter ${enemy ? "enemy" : ""}"><div class="row"><span class="tag">${enemy ? "AI 상대" : "우리 팀"} · ${d.tier}</span><small>${alive(p)} / 3 생존</small></div><div class="avatar">${esc(d.name.split(" ")[0].slice(0, 4))}</div><h2>${esc(d.name)}</h2><div class="row"><div class="stat">${enemy ? "???" : fmt(c.hp)}</div><small>MAX ${fmt(d.hp)}</small></div><div class="bar">${enemy ? "" : `<i class="${c.hp / d.hp < 0.2 ? "low" : ""}" style="width:${(c.hp / d.hp) * 100}%"></i>`}</div><small>이월 효과: ${eff}</small><div class="slots">${p.team.map((x, i) => `<span class="slot ${x.hp <= 0 ? "dead" : ""}">${i === p.active ? "▶ " : ""}${enemy && !x.seen ? "?" : esc(C(x.id).name)}${enemy ? "" : ` ${fmt(x.hp)}`}</span>`).join("")}</div></div>`;
+        let visible = !enemy || enemyInfoVisible();
+        return `<div class="fighter ${enemy ? "enemy" : ""}"><div class="row"><span class="tag">${enemy ? "AI 상대" : "우리 팀"} · ${d.tier}</span><small>${alive(p)} / 3 생존</small></div><div class="avatar">${esc(d.name.split(" ")[0].slice(0, 4))}</div><h2>${esc(d.name)}</h2><div class="row"><div class="stat current-hp">${visible ? fmt(c.hp) : "???"}</div><small class="max-hp">MAX ${fmt(d.hp)}</small></div><div class="bar">${visible ? `<i class="${c.hp / d.hp < 0.2 ? "low" : ""}" style="width:${(c.hp / d.hp) * 100}%"></i>` : ""}</div><small>이월 효과: ${eff}</small><div class="slots">${p.team.map((x, i) => `<span class="slot ${x.hp <= 0 ? "dead" : ""}">${i === p.active ? "▶ " : ""}${!visible && !x.seen ? "?" : esc(C(x.id).name)}${visible ? ` ${fmt(x.hp)}` : ""}</span>`).join("")}</div>${enemy && visible ? `<div class="enemy-info"><div class="row"><h3>현재 상대 기술</h3><small>기본 공격력</small></div>${enemySkills(c, p.kai)}<div class="row team-hp"><small>상대 팀 잔여 HP</small><b>${fmt(p.team.reduce((n, x) => n + x.hp, 0))}</b></div><details class="reserve-info"><summary>대기 / 사망 캐릭터 상세 정보</summary>${p.team.map((x, i) => (i === p.active ? "" : `<div class="reserve-card"><div class="row"><b>${esc(C(x.id).name)}</b><small>${fmt(x.hp)} / ${fmt(C(x.id).hp)} HP${x.hp === 0 ? " · 사망" : ""}</small></div>${enemySkills(x)}</div>`)).join("")}</details></div>` : ""}</div>`;
       }
       function logHTML(reveal = false) {
         return logs.length
@@ -10865,7 +10983,7 @@
         stopTimer();
         screen = "replace";
         let p = game.p[0];
-        app.innerHTML = `<div class="panel stack"><div class="eyebrow">TURN ${game.turn} / FREE DEPLOYMENT</div><h2>다음 출전 캐릭터 선택</h2><p class="muted">사망 후 무료 출전 · 다음 턴 공격권 유지</p>${p.team.map((c, i) => `<button data-deploy="${i}" class="skill" ${c.hp <= 0 ? "disabled" : ""}><span>${esc(C(c.id).name)}</span><b>${fmt(c.hp)}</b></button>`).join("")}<div class="panel"><h3>상대 출전</h3>${esc(C(active(game.p[1]).id).name)}</div></div><div class="panel section"><h2>대전 기록</h2><div class="log">${logHTML()}</div></div>`;
+        app.innerHTML = `<div class="panel stack"><div class="eyebrow">TURN ${game.turn} / FREE DEPLOYMENT</div><h2>다음 출전 캐릭터 선택</h2><p class="muted">사망 후 무료 출전 · 다음 턴 공격권 유지</p>${p.team.map((c, i) => `<button data-deploy="${i}" class="skill" ${c.hp <= 0 ? "disabled" : ""}><span>${esc(C(c.id).name)}</span><b>${fmt(c.hp)}</b></button>`).join("")}<div><h3>상대 출전</h3>${fighter(game.p[1], true)}</div></div><div class="panel section"><h2>대전 기록</h2><div class="log">${logHTML()}</div></div>`;
         document.querySelectorAll("[data-deploy]").forEach(
           (b) =>
             (b.onclick = () => {
