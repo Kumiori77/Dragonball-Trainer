@@ -1233,6 +1233,38 @@
           animation: none;
         }
       }
+      .slot.swap-card {
+        width: 100%;
+        font-weight: 500;
+      }
+
+      .slot.swap-card.on:disabled {
+        opacity: 1;
+        cursor: default;
+      }
+
+      .slot.swap-card.selected {
+        border-color: var(--amber);
+        background: #524027;
+        box-shadow: inset 0 0 0 1px var(--amber);
+      }
+
+      .slot.swap-card .slot-status {
+        font-weight: 700;
+      }
+
+      .sticky-confirm.battle-confirm {
+        position: static;
+        bottom: auto;
+        z-index: auto;
+      }
+
+      @media (min-width: 541px) {
+        .slot.swap-card {
+          padding: 10px 4px;
+          font-size: 12px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -25988,6 +26020,7 @@
           game.habits = [{}, {}];
           game.habits4 = [{}, {}];
           beginTurn();
+          window.scrollTo(0, 0);
         } catch (e) {
           alert(e.message);
         }
@@ -26825,6 +26858,94 @@
         box.innerHTML = `<div class="panel stack"><b>대안: ${esc(actionName(h.state.p[0], alternative))}</b><small>당시 공개 정보로 AI가 선택한 행동입니다. 아래는 실제 상대 행동이 그대로였을 경우의 한 턴 비교이며, 승리를 보장하지 않습니다.</small><div class="tablewrap"><table><thead><tr><th>항목</th><th>실제</th><th>AI 대안</th></tr></thead><tbody>${row("우리 팀 잔여 HP", fmt(total(actual, 0)), fmt(total(counter, 0)))}${row(allSeen(actual.p[1]) && allSeen(counter.p[1]) ? "상대 팀 잔여 HP" : "출전 확인 상대 잔여 HP", fmt(total(actual, 1)), fmt(total(counter, 1)))}${row("우리 공격 피해", fmt(damage(actual, 0)), fmt(damage(counter, 0)))}${row("우리 사용권 소모", actual.p[0].used - h.state.p[0].used, counter.p[0].used - h.state.p[0].used)}${row("우리 생존 수", alive(actual.p[0]), alive(counter.p[0]))}</tbody></table></div></div>`;
       }
       home();
+
+      (() => {
+        const originalRenderBattle = renderBattle;
+
+        renderBattle = function () {
+          originalRenderBattle();
+
+          const p = game.p[0];
+          const slots = app.querySelector(".fighter .slots");
+
+          slots.insertAdjacentHTML("beforebegin", "<h2>교체</h2>");
+
+          const actions = app.querySelector(".action-area");
+          const [attackPanel, itemPanel] = actions.children;
+
+          // 1. 교체 버튼을 우리 팀 캐릭터 카드 위치로 이동
+
+          [...slots.children].forEach((card, i) => {
+            const button = attackPanel.querySelector('[data-swap="' + i + '"]');
+
+            if (!button) return;
+
+            const x = p.team[i];
+
+            button.className = [
+              "slot",
+              "swap-card",
+              i === p.active ? "on" : "",
+              x.hp <= 0 ? "dead" : "",
+              swap === i ? "selected" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            // 캐릭터 이미지 및 이름 유지
+            button.innerHTML = card.innerHTML;
+
+            button.querySelector("small").textContent = fmt(x.hp) + " HP";
+
+            // 현재 캐릭터의 상태 표시
+            const status = document.createElement("small");
+
+            status.className =
+              "slot-status " +
+              (swap === i ? "orange" : i === p.active ? "blue" : "muted");
+
+            status.textContent =
+              x.hp <= 0
+                ? "사망"
+                : i === p.active
+                  ? "현재 출전"
+                  : swap === i
+                    ? "✓ 교체 선택"
+                    : "교체";
+
+            button.append(status);
+
+            card.replaceWith(button);
+          });
+
+          // 2. 기존 교체 영역 제목 삭제
+
+          attackPanel.querySelector("h2.section")?.remove();
+
+          // 3. 행동 확정 버튼을 캐릭터 정보 아래로 이동
+
+          const confirmBar = app.querySelector(".sticky-confirm");
+
+          confirmBar.classList.add("battle-confirm");
+
+          actions.before(confirmBar);
+
+          // 4. 아이템 하단 안내 문구 삭제
+
+          itemPanel.querySelector(".notice")?.remove();
+
+          // 5. 확정 시 남은 사용권 문구 삭제
+
+          [...itemPanel.children].forEach((el) => {
+            if (
+              el.querySelector("small")?.textContent.trim() ===
+              "확정 시 남은 사용권"
+            ) {
+              el.remove();
+            }
+          });
+        };
+      })();
     </script>
   </body>
 </html>
