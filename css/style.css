@@ -1023,8 +1023,8 @@ scroll the table itself horizontally, rather than the whole page. */
   min-width: 0;
   flex: 1 1 100%;
   padding: 20px clamp(16px, 5vw, 34px);
-  animation: event-reveal 0.22s cubic-bezier(0.1, 0.7, 0.1, 1) both;
-}
+  /* animation: event-reveal 0.22s cubic-bezier(0.1, 0.7, 0.1, 1) both; */
+  animation: none; 
 .event-side {
   font-weight: 800;
   font-size: 14px;
@@ -1095,6 +1095,7 @@ scroll the table itself horizontally, rather than the whole page. */
   min-height: 18px;
 }
 .replay-hp i {
+  transition: none;
   animation: hp-change 0.55s cubic-bezier(0.2, 0.7, 0.25, 1) both;
 }
 .replay-fighter.hit-pulse {

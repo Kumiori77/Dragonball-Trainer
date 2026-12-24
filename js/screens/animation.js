@@ -2,7 +2,7 @@ import { state } from "../state.js";
 import { stopTimer } from "../core/session.js";
 import { closeModal } from "../components/modal.js";
 import { renderTemplate, setScreen } from "../router.js";
-import { $, app, bind, esc, fmt } from "../components/dom.js";
+import { $, app, bind, esc, fmt, patchHTML } from "../components/dom.js";
 import { C, active, alive, cp, deploy } from "../core/battle.js";
 import { portrait, slots, tier } from "../components/character.js";
 import { itemImg } from "../components/item.js";
@@ -21,9 +21,8 @@ export function playEffects(frames, before, final, turn, next) {
   closeModal();
   state.playback = { frames, before, final, turn, next, index: 0 };
   setScreen("effects");
-  app.innerHTML =
-    renderTemplate("animation", {
-    turn: turn
+  app.innerHTML = renderTemplate("animation", {
+    turn: turn,
   });
   bind("#skipEffects", finishEffects);
   if (typeof window !== "undefined") window.scrollTo(0, 0);
@@ -77,18 +76,12 @@ export function replayFighter(p, prev, s, e) {
     '%"></i></div><div class="hp-change ' +
     (delta < 0 ? "red" : delta > 0 ? "green" : "muted") +
     '">' +
-    (delta
-      ? (delta > 0 ? "+" : "−") + fmt(Math.abs(delta)) + " HP"
-      : " ") +
+    (delta ? (delta > 0 ? "+" : "−") + fmt(Math.abs(delta)) + " HP" : " ") +
     '</div><div class="effect-list">' +
     (["kai", "tele", "dbl"]
       .filter((k) => p[k])
       .map(
-        (k) =>
-          '<span class="effect">' +
-          itemImg(k) +
-          esc(ITEMS[k]) +
-          "</span>",
+        (k) => '<span class="effect">' + itemImg(k) + esc(ITEMS[k]) + "</span>",
       )
       .join("") || "<small>유지 중 효과 없음</small>") +
     "</div>" +
@@ -186,12 +179,36 @@ export function showEffect() {
     prior = run.index ? run.frames[run.index - 1].state : run.before,
     e = frame.event;
   state.logs.push(e);
-  $("#effectCount").textContent =
-    run.index + 1 + " / " + run.frames.length;
-  $("#effectFighters").innerHTML = frame.state
-    .map((p, s) => replayFighter(p, prior[s], s, e))
-    .join("");
-  $("#eventDisplay").innerHTML = effectCard(e, frame.state, prior);
+  $("#effectCount").textContent = run.index + 1 + " / " + run.frames.length;
+
+  // $("#effectFighters").innerHTML = frame.state
+  //   .map((p, s) => replayFighter(p, prior[s], s, e))
+  //   .join("");
+  // $("#eventDisplay").innerHTML = effectCard(e, frame.state, prior);
+
+  const fighters = $("#effectFighters");
+
+  // 이전 이벤트의 애니메이션 클래스 초기화
+  fighters.querySelectorAll(".replay-fighter").forEach((el) => {
+    el.classList.remove("hit-pulse", "heal-pulse", "evade-pulse");
+  });
+
+  fighters.querySelectorAll(".replay-hp").forEach((el) => {
+    el.classList.remove("replay-hp");
+  });
+
+  // 기존 애니메이션이 초기화되도록 처리
+  void fighters.offsetWidth;
+
+  // 캐릭터의 변경된 정보만 갱신
+  patchHTML(
+    fighters,
+    frame.state.map((p, s) => replayFighter(p, prior[s], s, e)).join(""),
+  );
+
+  // 이벤트 카드의 변경된 정보만 갱신
+  patchHTML($("#eventDisplay"), effectCard(e, frame.state, prior));
+
   $("#effectSteps").innerHTML = run.frames
     .slice(0, run.index + 1)
     .map(

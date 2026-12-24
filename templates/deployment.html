@@ -1,11 +1,19 @@
-<div class="row">
-<div>
-<small>TURN {{turn}}</small>
-<h2>다음 출전 캐릭터 선택</h2>
-<small>무료 출전 · 다음 턴 공격권 유지</small>
+<div class="arena-top row">
+  <div>
+    <small>TURN {{turn}}</small>
+    <h2>다음 출전 캐릭터 선택</h2>
+    <h2 class="{{initiativeColor}}">{{initiative}}</h2>
+    <small>다음 턴 공격권 유지</small>
+  </div>
+  <button id="showLog" class="small">대전 기록</button>
 </div>
-<button id="showLog" class="small">대전 기록</button>
-</div>
+
 <div class="grid setup section">
-<div class="panel stack">{{choices}}<button id="deployConfirm" class="primary" {{confirmDisabled}}>출전 확정</button>
-</div>{{enemy}}</div>
+  <div class="panel stack">
+    {{choices}}
+    <button id="deployConfirm" class="primary" {{confirmDisabled}}>
+      출전 확정
+    </button>
+  </div>
+  {{enemy}}
+</div>

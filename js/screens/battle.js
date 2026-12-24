@@ -2,7 +2,7 @@ import { labels, state } from "../state.js";
 import { renderTemplate, setScreen } from "../router.js";
 import { nextSelection, preview, validate } from "../core/rules.js";
 import { C, active, keys, recoil } from "../core/battle.js";
-import { app, bind, bindAll, esc, fmt } from "../components/dom.js";
+import { app, bind, bindAll, esc, fmt, patchHTML } from "../components/dom.js";
 import { clockText, submit } from "../core/session.js";
 import { fighter } from "../components/character.js";
 import { itemImg } from "../components/item.js";
@@ -16,7 +16,15 @@ export function selectedAction() {
 }
 
 export function renderBattle() {
-  setScreen("battle");
+  // setScreen("battle");
+
+  const sameScreen =
+    state.screen === "battle" && !!app.querySelector("#submit");
+
+  if (!sameScreen) {
+    setScreen("battle");
+  }
+
   let p = state.game.p[0],
     v = preview(p, state.items),
     c = active(v),
@@ -29,13 +37,12 @@ export function renderBattle() {
   let error = validate(p, selectedAction()),
     pending = { items: state.items, skill: state.skill, swap: state.swap };
   const choice = (type, value) => nextSelection(p, pending, type, value);
-  app.innerHTML =
-    renderTemplate("battle", {
+  const html = renderTemplate("battle", {
     mode: state.game.config.mode === "real" ? "실전" : "연습",
     turn: state.game.turn,
     model: labels[state.game.config.model],
     initiativeColor: state.game.first === 0 ? "green" : "orange",
-    initiative: state.game.first === 0 ? "우리 기본 선공" : "우리 기본 후공",
+    initiative: state.game.first === 0 ? "선공" : "후공",
     nextInitiative: state.items.includes("small")
       ? "작은 선두 선택 · 이번 공격 후공"
       : "다음 턴 " + (state.game.first === 0 ? "후공" : "선공"),
@@ -102,20 +109,34 @@ export function renderBattle() {
         );
       })
       .join(""),
-    selectedAction: state.swap != null
-      ? esc(C(p.team[state.swap].id).name) + " 교체"
-      : state.items.map((k) => ITEMS[k]).join(" → ") +
-          (state.skill != null
-            ? (state.items.length ? " + " : "") + esc(d.skills[state.skill].name)
-            : "") || "행동을 선택하세요",
+    selectedAction:
+      state.swap != null
+        ? esc(C(p.team[state.swap].id).name) + " 교체"
+        : state.items.map((k) => ITEMS[k]).join(" → ") +
+            (state.skill != null
+              ? (state.items.length ? " + " : "") +
+                esc(d.skills[state.skill].name)
+              : "") || "행동을 선택하세요",
     error: error ? esc(error) : "선택한 행동을 확정할 수 있습니다.",
-    submitDisabled: error ? "disabled" : ""
+    submitDisabled: error ? "disabled" : "",
   });
+
+  if (sameScreen) {
+    patchHTML(app, html);
+  } else {
+    app.innerHTML = html;
+  }
+
   bind("#showLog", showLog);
   bind("#submit", () => submit(false));
   const select = (type, value) => {
     if (state.screen !== "battle") return;
-    let a = nextSelection(p, { items: state.items, skill: state.skill, swap: state.swap }, type, value);
+    let a = nextSelection(
+      p,
+      { items: state.items, skill: state.skill, swap: state.swap },
+      type,
+      value,
+    );
     if (a.error) return;
     ({ items: state.items, skill: state.skill, swap: state.swap } = a);
     renderBattle();

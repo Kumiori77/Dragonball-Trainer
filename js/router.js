@@ -77,9 +77,11 @@ export async function loadTemplates() {
 }
 export function renderTemplate(name, values = {}) {
   if (!templates.has(name)) throw new Error("템플릿 미로드: " + name);
-  return templates.get(name).replace(/\{\{(\w+)\}\}/g, (_, key) => {
+
+  return templates.get(name).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) => {
     if (!Object.hasOwn(values, key))
       throw new Error("템플릿 값 누락: " + name + "." + key);
+
     return String(values[key] ?? "");
   });
 }

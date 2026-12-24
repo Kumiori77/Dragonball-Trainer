@@ -11,9 +11,10 @@ export function replaceUI() {
   stopTimer();
   setScreen("replace");
   let p = state.game.p[0];
-  app.innerHTML =
-    renderTemplate("deployment", {
+  app.innerHTML = renderTemplate("deployment", {
     turn: state.game.turn,
+    initiativeColor: state.game.first === 0 ? "green" : "orange",
+    initiative: state.game.first === 0 ? "선공" : "후공",
     choices: p.team
       .map(
         (c, i) =>
@@ -31,7 +32,7 @@ export function replaceUI() {
       )
       .join(""),
     confirmDisabled: state.deployPick == null ? "disabled" : "",
-    enemy: fighter(state.game.p[1], true)
+    enemy: fighter(state.game.p[1], true),
   });
   bind("#showLog", showLog);
   bindAll("[data-deploy]", (b) => {
