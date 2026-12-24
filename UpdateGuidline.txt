@@ -1,0 +1,19 @@
+수정 대상	수정할 파일
+전체 디자인	: css/style.css
+시작 화면 : templates/home.html
+연습 준비 화면 : templates/practice.html
+실전 준비 화면 : templates/ranked.html
+대전 화면 : templates/battle.html
+캐릭터 정보	: js/data/characters.js / img 폴더에 이미지 추가
+아이템 정보	: js/data/items.js
+BOSS 확률 및 캐릭터 추첨 : js/core/roster.js
+공격 및 데미지 계산 : js/core/battle.js
+행동 선택 및 충돌 규칙 :js/core/rules.js
+턴 진행 및 타이머 : js/core/session.js
+AI Ver2	: js/ai/v2.js
+AI Ver3.1 : js/ai/v31.js
+AI Ver4.0 : js/ai/v4.js
+캐릭터 및 교체 카드	: js/components/character.js
+전투 애니메이션	: js/screens/animation.js
+대전 기록 팝업 : js/components/modal.js
+경기 결과 및 복기 : js/screens/result.js

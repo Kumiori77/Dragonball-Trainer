@@ -1,4 +1,6 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert');const ctx=vm.createContext({console,module:{exports:{}}});vm.runInContext(fs.readFileSync(__dirname+'/data.js','utf8')+'\n'+fs.readFileSync(__dirname+'/engine.js','utf8'),ctx);const E=ctx.module.exports;const {makeGame,resolve,active,deploy,validate,preview,chooseAI}=E;let pass=0;function test(n,f){f();console.log('PASS',n);pass++}const A=(skill,items=[])=>({skill,items}), S=i=>({swap:i,items:[],skill:null});
+import assert from 'node:assert/strict';
+import { E } from './exports.js';
+const {makeGame,resolve,active,deploy,validate,preview,chooseAI}=E;let pass=0;function test(n,f){f();console.log('PASS',n);pass++}const A=(skill,items=[])=>({skill,items}), S=i=>({swap:i,items:[],skill:null});
 test('최신 손오공 초3 반동 1800 / 오지터 1500',()=>{assert.equal(E.C(14).recoil,1800);assert.equal(E.C(18).recoil,1500)});
 test('첫 선공 및 매턴 반전',()=>{let g=makeGame([6,14,47],[50,18,45],0,0);assert.equal(g.first,0);g=resolve(g,[A(0),A(0)]);assert.equal(g.first,1)});
 test('큰 선두 / 순간이동 단독',()=>{let g=makeGame([6,14,47],[50,18,45],0,0);assert(validate(g.p[0],A(0,['big','kai'])));assert(validate(g.p[0],A(0,['tele','small'])));assert(!validate(g.p[0],A(0,['small','kai'])))});

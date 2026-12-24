@@ -1,0 +1,17 @@
+<div class="row">
+  <div><h2>연습 대전</h2><small>직접 HP 제한과 AI 설정 선택</small></div>
+  {{resume}}
+</div>
+<div class="panel stack section">
+  {{ourCap}}{{enemyCap}}
+  <div class="grid setup">
+    <div class="field"><label for="level">난이도</label><select id="level">{{levels}}</select></div>
+    <div class="field"><label for="model">AI 모델</label><select id="model">{{models}}</select></div>
+    <div class="field"><label for="timePreset">턴 시간</label><select id="timePreset">{{times}}</select>{{customTime}}</div>
+    <div class="field"><label for="style">전투 스타일</label><select id="style">{{styles}}</select></div>
+  </div>
+  <div class="notice">상대 전투 정보 공개 (미출전 제외) · 최초 HP 동률 랜덤<br>양 팀 모두 BOSS 티어 제외.</div>
+</div>
+<div class="grid setup section">{{ourTeam}}{{enemyTeam}}</div>
+<div class="section"><button id="manual" class="small">{{manualLabel}}</button></div>
+<div class="panel section stack"><button class="primary" id="start" {{startDisabled}}>대전 시작</button></div>

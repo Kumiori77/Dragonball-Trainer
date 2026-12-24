@@ -1,0 +1,32 @@
+<div class="arena-top row">
+<div>
+<small>{{mode}} · TURN {{turn}} · {{model}}</small>
+<h2 class="{{initiativeColor}}">{{initiative}}</h2>
+<small>{{nextInitiative}}</small>
+</div>
+<div class="chips" style="align-items:center">
+<div id="clock" class="clock {{clockColor}}">{{clock}}</div>
+<button id="showLog" class="small">대전 기록</button>
+</div>
+</div>
+<div class="grid section">{{ourFighter}}{{enemyFighter}}</div>
+<div class="sticky-confirm battle-confirm">
+<div>
+<b>{{selectedAction}}</b>
+<small style="display:block">{{error}}</small>
+</div>
+<button id="submit" class="primary" {{submitDisabled}}>행동 확정</button>
+</div>
+<div class="action-area section">
+<div class="panel stack">
+<h2>공격</h2>
+<div class="row">
+<small>{{name}} · 예상 HP {{hp}} / {{maxHp}}</small>{{kaiTag}}</div>{{skills}}</div>
+<div class="panel stack">
+<div class="row">
+<h2>아이템</h2>
+<span class="tag">사용 가능 {{remainingItems}} / 4</span>
+</div>
+<div class="item-grid">{{itemButtons}}</div>
+</div>
+</div>

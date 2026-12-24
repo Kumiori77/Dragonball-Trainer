@@ -1,49 +1,114 @@
-# Dragon Ball Battle Trainer v0.3.2
+# Dragon Ball Battle Trainer v0.6.0
 
-개인 연습용 정적 웹사이트. `index.html`을 브라우저에서 직접 열거나 정적 호스팅에 배포할 수 있습니다. 서버, API 키, npm 의존성이 필요하지 않습니다.
+첨부된 최신 index.html을 기준으로 분리한 유지보수용 Vanilla JavaScript 프로젝트입니다.
+실행 시 외부 API, CDN, 프레임워크, npm 설치를 요구하지 않습니다.
 
-## 사용
-1. HP 제한, 선봉, 캐릭터 3명, AI 난이도를 선택합니다. 상대는 직접 선택하거나 자동 편성할 수 있습니다.
-2. 아이템은 클릭하는 순서대로 해당 턴에 사용 확정됩니다. 공격/교체는 행동 확정 버튼을 누릅니다. 시간 초과 시 확정된 아이템만 반영합니다.
-3. 실전 모드는 턴당 100초, 자유 연습은 시간 제한이 없습니다. 상단 메뉴로 이동하면 일시정지됩니다.
-4. 경기 종료 후 실제 행동과 AI의 대안 행동을 비교하고, 특정 턴부터 재연습할 수 있습니다. 경기 기록은 JSON으로 저장 가능합니다.
+## 실행 (macOS / Windows / Linux)
 
-## 소스
-- `characters.json`: 51종 캐릭터 데이터. ID는 이전 시뮬레이션의 내부 인덱스(0~50), tier 및 next 역시 해당 데이터 기반. `estimated` / `recoilEstimated` 필드로 추정값 구분.
-- `data.js`: 위 JSON을 브라우저에서 사용하는 데이터.
-- `engine.js`: 순수 JS 전투 엔진, 행동 검증, AI 평가.
-- `ui.js`: 화면/타이머/전투 기록/복기.
-- `index.template.html`: HTML/CSS 템플릿. `python3 build.py` 실행 시 `index.html` 생성.
-- `test.js`: `node test.js` 실행. 외부 라이브러리 불필요.
+압축을 풀고 터미널에서 index.html이 있는 폴더로 이동한 뒤:
 
-## 규칙 및 가정
-- 팀당 총 4회 사용권, 아이템별 재고 4개. 큰 선두와 순간이동은 단독 사용. 작은 선두는 다른 공격/각성 아이템과 병행 가능.
-- 아이템 효과는 선택 순서대로 적용. 이 순서는 실제 대회에서 미확정.
-- 계왕권/순간이동/잔상권 이월은 기존 대화의 팀 단위 이월 규칙을 가정. 각성은 한 캐릭터 슬롯당 1회로 제한.
-- 시간 초과 시 선택 완료된 아이템만 사용되며, 미확정 공격/교체는 취소. 상대 행동은 플레이어 UI 노출 전 선택.
-- v0.2 상급 AI: HP 제한 내 미공개 로스터 3개를 샘플링하고 동시행동 혼합전략을 계산. 상위 5개 행동 × 주요 상대 행동 3개(시나리오별)에 대해 다음 턴의 축소 행동 집합을 탐색. 공개 전투 로그에 나타난 공격/아이템/교체 경향을 반영. 균형/압박/보존 스타일 또는 매 경기 랜덤 스타일 지원. 실제 대회 승률이나 최적해 보장 없음.
-- 비교용 v0.1 AI는 engine.js의 chooseLegacyAI. node benchmark.js로 40경기 교차 검증, node variation.js로 행동 다양성 확인 가능. 결과는 무작위 선택에 따라 변동.
-- 추정 공격력 33개, 반동 4개. 수치 0의 의미가 미확인인 공격은 추정하고, 무반동으로 확인된 수치는 유지. 이미지 자료 미제공으로 텍스트 카드 사용.
-- 현재 버전은 로컬 AI 대전, 결과 복기, 도감에 집중. 실제 대회 HTML 로그 자동 파서, 대량 조합 시뮬레이션 화면, 온라인 멀티플레이 및 지속 저장은 미포함. 새로고침하면 진행 중 경기 초기화.
+```bash
+python3 -m http.server 8000
+```
 
-## v0.3 실제 대회 로그 기반 모델
-- 31개 HTML 로그 블록에서 완전히 동일한 중복 1개를 제거해 30경기 사용. HP 70k/56k/75k 각 10경기. 중간의 '여기까지는' 표기는 관측 로스터 HP와 앞뒤 제목을 참고해 다음 구간 제목으로 해석.
-- `analyze_logs.py`: 마크다운 원본의 이스케이프 HTML을 BeautifulSoup으로 파싱(분석을 다시 수행할 때만 `pip install beautifulsoup4` 필요). 턴 번호가 없으므로 교체/출전/아이템/공격/처치/선후공을 이용한 동적 계획법 기반 추정 분할과 HP 역산. 로그와 부합하는 구간만 사용하되 유일한 턴 복원이 보장되지는 않음. 처음 교체한 경우 선봉 후보만 남김. 일부 승리팀의 미출전 카드 및 A/B 구분 미확인.
-- `tournament_analysis.json`: 정규화 경기 이벤트, 추정 턴 상태, 관측 로스터 및 전체 분석. `match_lineups.csv`: 양 팀별 관측 편성, 선봉/후보. `battle_actions.csv`: 복원된 행동 500개.
-- `tournament_model.json`: 경기 단위 24경기/380개 학습용 행동과 관측 로스터. 별도 6경기/120개 행동 검증. 전투 수치 보정에는 전체 로그의 확정적 비치명타 관측 사용. `validate_prior.js`: 전체 행동 빈도 기준과 상황별 모델의 검증 비교.
-- 모델은 HP 비율, 상대 공격 대비 생존 가능성, 상대 HP 대비 처치 가능성, 선후공, 남은 아이템, 생존 수, 효과 장착 등을 비교해 비슷한 36개 행동에 거리 가중치 부여. 경기 승리 행동과 10팀 승리 행동을 소폭 가중. A/B를 알 수 없어 팀 번호만으로 우승자 모델을 만들지 않음.
-- 혼합전략의 상대 행동 분포에 대회 모델을 상급 22%, 중급 32%로 혼합하며 나머지는 상대의 최적 대응 탐색. AI 자체의 근소한 행동 다양성에도 대회 모델을 반영. 자동 편성 시 학습용 실제 승리 로스터를 70% 확률로 시도하며, 없으면 기존 편성. 숨은 로스터는 관측 가능한 조합과 HP 한도에 맞는 샘플만 사용.
-- `compare_v02.js <v02 소스 폴더>`: 보류 경기 중 편성과 선봉을 복원할 수 있는 5개 매치업에서 신규/기존 AI 각 팀을 번갈아 맡기는 20경기 비교. 소표본이며 실제 사람 상대 성능을 보장하지 않음.
-- 로그 기반 공격 보정: 브로리 초사이어인 기간틱 미티어 16000, 오지터 초사이어인 초에네르기파 7000. 베지터 초1 파이널 플래시 7900, 프리저 제2형태 데스 빔 3900, 트랭크스 연속 기공탄 5200 확인. 베지터 및 마인 베지터의 기술 3은 실제 로그 표기 '빅뱅어택' 별칭 추가. 미확인 공격 28개, 반동 4개 유지.
-- 기존 게임 규칙/2턴 탐색 범위/비공개 정보 처리의 가정 유지. 실제 로그에 잔상권 사용이 없어 해당 규칙은 이 데이터로 검증하지 못함. 실제 경기 복기 가져오기 UI 및 3턴 이상 탐색은 아직 미구현.
+브라우저에서 http://localhost:8000 을 열어 주세요.
+Node.js와 Python이 있다면 `npm start`도 동일하게 실행됩니다.
+템플릿을 fetch하고 ES 모듈을 사용하는 관계로 **index.html을 file://로 직접 열면 실행되지 않을 수 있습니다.** VS Code Live Server 또는 Netlify 등 정적 호스팅에서도 실행할 수 있습니다. 빌드 과정은 없습니다. Netlify에 배포할 경우 index.html, css, js, templates, img가 같은 최상위 폴더에 놓이도록 합니다.
 
+## 이미지 추가
 
-## v0.3.1 — AI 모델 선택
-- 팀 편성 화면에서 Ver2 / Ver3 선택 (기본 Ver3). 경기 시작 시 설정을 저장하며 복기 및 JSON 내보내기에도 유지.
-- Ver2는 v0.2의 행동 확률, 숨은 편성 추정, 자동 편성 및 혼합 전략을 적용하고 Ver3는 대회 데이터 기반 로직을 적용.
-- 공정한 비교를 위해 두 모델은 최신 v0.3 캐릭터 데이터와 공통 전투 엔진을 사용. 초급은 두 모델 모두 기존 기본 AI. 같은 상대 편성 및 선봉으로 비교하려면 직접 편성을 사용.
+- `img/character/`: 캐릭터 이미지 67개
+- `img/item/`: 아이템 이미지 6개
 
-## v0.3.2 — 상대 전투 정보 공개 옵션
-- 기본 공개 모드: 상대 출전 캐릭터의 현재/최대 HP, 체력바, 기술명 및 기본 공격력 3개, 강공 반동, 이월된 계왕권이 있을 때의 적용 공격력, 전체 팀 잔여 HP 및 대기 캐릭터 HP를 표시. 대기/사망 선수 상세 정보를 펼쳐 각 기술 수치를 확인할 수 있음. 추정값은 표시.
-- 팀 편성에서 비공개(실전 모드)를 선택하면 종전 화면으로 플레이 가능. 경기 시작 시 설정을 저장하고 복기/무료 출전에서도 유지. AI 판단 및 전투 엔진은 변경하지 않음. 상대의 아직 선택 중인 행동과 사용권은 계속 비공개.
-- 화면 렌더링 회귀 테스트: `node test_visibility.js` (브라우저 없이 렌더링 HTML 및 동작 확인).
+두 디렉터리는 요청대로 비워 두었습니다. 기존 이미지 파일을 그대로 복사하세요.
+`image-manifest.json`에 필요한 정확한 상대 폴더별 이미지 파일명이 있습니다.
+한글 파일명의 유니코드 정규화(NFC/NFD)가 호스팅 환경에서 다를 수 있으니 파일명이 정확히 맞는지 확인하세요.
+
+## 파일 구조 / 수정 위치
+
+```
+index.html               # 공통 헤더·본문 컨테이너·푸터
+css/style.css            # 전체 스타일 (반응형 포함)
+templates/               # 화면별 HTML 구조
+  home.html
+  practice.html
+  ranked.html
+  battle.html
+  animation.html
+  deployment.html
+  result.html
+  encyclopedia.html
+js/
+  main.js                # 초기화
+  router.js              # 템플릿 사전 로드/캐시, 홈/화면 전환
+  state.js               # 설정·선택·경기·타이머 상태
+  data/
+    characters.js        # ID, HP, 티어, 기술, 반동, 각성, 이미지
+    items.js             # 아이템명, 설명
+    tournament.js        # 기존 AI 학습 통계
+  core/
+    battle.js            # 실제 전투 처리, 출전, 아이템 적용
+    rules.js             # 행동 검증, 아이템 충돌, 선택 변경
+    roster.js            # 후보 추첨, HP 제한, AI 팀 편성
+    session.js           # 게임 시작/종료, 턴/타이머/행동 확정
+  ai/
+    index.js             # 모델 분기
+    common.js            # 공통 평가, 시뮬레이션 및 학습
+    legacy.js            # 기존 경량 AI
+    model-data.js        # 전투 기록 기반 사전확률
+    v2.js
+    v31.js
+    v4.js
+  screens/
+    home.js
+    practice.js
+    ranked.js
+    setup.js             # 두 준비 화면 공통 기능과 캐릭터 선택 팝업
+    battle.js
+    animation.js
+    deployment.js
+    result.js
+    encyclopedia.js
+  components/
+    dom.js               # DOM/숫자/HTML 이스케이프 등 공통 유틸
+    character.js         # 캐릭터 이미지, 카드, 교체 슬롯
+    item.js              # 아이템 이미지
+    modal.js             # 팝업, 대전 기록
+tests/                   # 회귀 테스트
+image-manifest.json       # 필요한 이미지 파일명
+```
+
+화면을 수정할 때는 먼저 해당 templates HTML을 수정하고,
+동적 렌더링·이벤트는 대응하는 js/screens 파일에서 수정하면 됩니다.
+HTML 안의 이중 중괄호 변수는 renderTemplate()에 의해 채워집니다. 입력값과 외부 문자열은 HTML 이스케이프를 거쳐 넣으세요. 템플릿은 최초 실행 시 8개를 모두 로드하고, 이후 메모리에서 동기 렌더링되므로 턴 진행 중 별도의 fetch가 발생하지 않습니다.
+
+### 자주 수정하는 항목
+
+| 항목 | 파일 / 심볼 |
+|---|---|
+| 캐릭터 정보 | js/data/characters.js — CHARACTERS |
+| BOSS 출현 확률 (양 팀 공통) | js/core/roster.js — BOSS_DRAW_CHANCE (0.05) |
+| 실전 후보 그룹 수 | js/core/roster.js — REAL_TIER_QUOTAS |
+| 최대 BOSS 후보 3명 | js/core/roster.js — BOSS_DRAW_MAX |
+| HP 프리셋 | js/screens/setup.js — HP_PRESETS |
+| 연습 턴 시간 선택지 | js/screens/practice.js — times |
+| 기본 AI 모델/시간 | js/state.js — fresh; 실전 고정값은 js/core/session.js — start |
+| 작은 선두 회복/공격 반동 | js/core/battle.js — applyItem, resolve |
+| 행동 충돌/선택 취소 | js/core/rules.js — validate, nextSelection |
+| 전투 UI 배치 | templates/battle.html / css/style.css |
+| 교체 카드 | js/components/character.js — slots, fighter |
+| 전투 애니메이션 속도 | js/screens/animation.js — EVENT_INTERVAL |
+| 종전 미출전 캐릭터 공개 | js/screens/result.js — resultSlot |
+| 도감 정렬 | js/screens/encyclopedia.js — renderDex |
+
+## 검증
+
+Node 18 이상에서 (Node 22 이상 권장):
+
+```bash
+npm test
+```
+
+테스트는 Node 내장 모듈만 사용합니다. 실제 엔진, AI, 추첨, 캐릭터, 이벤트 스냅샷, 화면 렌더링/클릭 핸들러(간이 DOM), HTTP 응답을 검사합니다. 세부 결과는 TEST-REPORT.md 참고.
+
+주의: 코드 의존성은 ES 모듈로 명시했으나 화면 전환/경기 흐름의 기존 상호 호출은 유지하므로 일부 순환 import가 있습니다. 실행 시에는 초기화 전 모듈의 값을 참조하지 않도록 구성하고 검증했습니다. 새 기능을 추가할 때는 모듈 최상위에서 화면 전환을 호출하지 말고 main.js 초기화 이후 실행하세요.

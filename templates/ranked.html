@@ -1,0 +1,12 @@
+<div class="row">
+  <div><h2>실전 대전</h2><small>공통 HP 제한 · 무작위 후보 편성</small></div>
+</div>
+<div class="panel stack section">
+  {{ourCap}}
+  <div class="grid setup">
+    <div class="field"><label for="level">난이도</label><select id="level" {{locked}}>{{levels}}</select></div>
+  </div>
+  <div class="notice">60초 · AI Ver4.0 · 전투 스타일 랜덤 · 상대 전투 정보 공개 (미출전 제외) · 최초 HP 동률 랜덤<br>후보: 내 팀 {{poolSize}}명 / AI {{poolSize}}명 (독립 추첨)<br>{{quotaLabel}}<br>S 후보 BOSS 확률: 우리 {{playerBoss}}% / AI {{aiBoss}}% · 최대 {{bossMax}}명<br>추첨 이후 HP와 난이도 변경 불가.</div>
+  {{drawButton}}
+</div>
+{{teamSection}}

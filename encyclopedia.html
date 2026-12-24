@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101621" />
+    <title>Dragon Ball - 캐릭터 도감</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brandmark">⚡</span>
+          <span>Dragon Ball Battle Trainer</span>
+          <span class="version">v0.6.0</span>
+        </div>
+        <button
+          class="small ghost"
+          onclick="window.location.href = './index.html'"
+        >
+          홈
+        </button>
+      </header>
+
+      <main id="app">
+        <div class="row">
+          <div>
+            <h2>캐릭터 도감</h2>
+            <small id="dexTotal"></small>
+          </div>
+        </div>
+
+        <div class="grid section">
+          <div class="field">
+            <label for="dexSearch">캐릭터 검색</label>
+            <input id="dexSearch" placeholder="이름 검색" />
+          </div>
+          <div class="field">
+            <label for="dexSort">정렬</label>
+            <select id="dexSort">
+              <option value="id">ID 순 (기본)</option>
+              <option value="name">이름 순</option>
+              <option value="hp">HP 높은 순</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="dexCount" class="muted section"></p>
+
+        <div id="dexGrid" class="dex-table-wrap section" tabindex="0"></div>
+      </main>
+    </div>
+
+    <script type="module" src="js/screens/encyclopedia.js"></script>
+  </body>
+</html>
