@@ -6,6 +6,7 @@ import { portrait } from "../components/character.js";
 import { C } from "../core/battle.js";
 import { state } from "../state.js";
 import { setup } from "./setup.js";
+import { CHARACTERS } from "../data/characters.js";
 
 export function home() {
   stopTimer();
@@ -27,7 +28,13 @@ export function home() {
         53,
         54,
       ],
-      ["dex", "도감", "캐릭터 67명의 HP, 기술, 각성 정보 확인", 55, 59],
+      [
+        "dex",
+        "도감",
+        `캐릭터 ${CHARACTERS.length}명의 HP, 기술, 각성 정보 확인`,
+        55,
+        59,
+      ],
     ]
       .map(
         ([m, n, d, a, b]) =>
