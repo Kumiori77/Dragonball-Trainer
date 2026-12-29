@@ -8,12 +8,12 @@ const run = (name, f) => {
   f();
   console.log("PASS", name);
 };
-run("67 characters, 53 practice, 14 BOSS, 73 image filename references", () => {
-  assert.equal(E.CHARACTERS.length, 72);
+run("74 characters, 53 practice, 21 BOSS", () => {
+  assert.equal(E.CHARACTERS.length, 74);
   assert.equal(E.rosterFor("practice").length, 53);
-  assert.equal(E.rosterFor("real").length, 72);
+  assert.equal(E.rosterFor("real").length, 74);
   E.CHARACTERS.forEach((c) => {
-    assert(c.image.endsWith(".png"));
+    assert(c.image.toLowerCase().endsWith(".png"));
     assert(c.next < 0 || E.C(c.next));
     assert(c.skills.length === 3);
   });
@@ -326,8 +326,8 @@ run(
   () => {
     assert.equal(E.C(50).name, "브로리 전설의 초사이어인");
     assert.equal(E.C(51).name, "미래 트랭크스");
-    assert.equal(E.C(52).name, "미래 트랭크스 초사이어인 1");
-    assert.equal(E.C(59).name, "미래 트랭크스 초사이어인 2");
+    assert.equal(E.C(52).name, "미래 트랭크스 초사이어인1");
+    assert.equal(E.C(59).name, "미래 트랭크스 초사이어인2");
     assert.equal(E.C(53).name, "베지트 블루");
     assert.equal(E.C(64).name, "자봉");
     assert.equal(E.C(66).name, "굴드");

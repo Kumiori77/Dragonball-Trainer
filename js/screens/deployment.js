@@ -2,7 +2,7 @@ import { beginTurn, stopTimer } from "../core/session.js";
 import { renderTemplate, setScreen } from "../router.js";
 import { state } from "../state.js";
 import { app, bind, bindAll, fmt } from "../components/dom.js";
-import { charInfo, fighter } from "../components/character.js";
+import { charInfo, fighter, viewCharacter, hpLabel, unrevealedHidden } from "../components/character.js";
 import { C } from "../core/battle.js";
 import { showLog } from "../components/modal.js";
 import { playDeployment } from "./animation.js";
@@ -25,10 +25,10 @@ export function replaceUI() {
           '" ' +
           (c.hp <= 0 ? "disabled" : "") +
           ">" +
-          charInfo(C(c.id), c.hp <= 0 ? "dead" : "") +
+          charInfo(viewCharacter(C(c.id), c.seen), c.hp <= 0 ? "dead" : "") +
           "<b>" +
-          fmt(c.hp) +
-          " HP</b></button>",
+          hpLabel(unrevealedHidden(c) ? null : c.hp) +
+          "</b></button>",
       )
       .join(""),
     confirmDisabled: state.deployPick == null ? "disabled" : "",

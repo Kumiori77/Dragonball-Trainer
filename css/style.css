@@ -1024,7 +1024,8 @@ scroll the table itself horizontally, rather than the whole page. */
   flex: 1 1 100%;
   padding: 20px clamp(16px, 5vw, 34px);
   /* animation: event-reveal 0.22s cubic-bezier(0.1, 0.7, 0.1, 1) both; */
-  animation: none; 
+  animation: none;
+}
 .event-side {
   font-weight: 800;
   font-size: 14px;
@@ -1273,4 +1274,22 @@ scroll the table itself horizontally, rather than the whole page. */
 #pickConfirm {
   width: 100%;
   min-height: 48px;
+}
+
+/* Hidden character: only the special event is animated, not all card images. */
+.event-card.hidden-reveal {
+  background: radial-gradient(ellipse at center, #4b2475, #141728 72%);
+  animation: hidden-reveal-glow 0.8s ease-out both;
+}
+.hidden-reveal .event-icon.portrait {
+  flex-shrink: 0;
+  border-color: #c4a2fc;
+  box-shadow: 0 0 24px #9371dc;
+}
+@keyframes hidden-reveal-glow {
+  from { filter: brightness(1.8); }
+  to { filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-card.hidden-reveal { animation: none; }
 }

@@ -10,7 +10,7 @@ import {
 import { state } from "../state.js";
 import { $, app, bind, bindAll, esc, fmt } from "../components/dom.js";
 import { lineupError } from "../core/rules.js";
-import { charInfo, portrait, tier } from "../components/character.js";
+import { charInfo, portrait, tier, viewCharacter, hpLabel } from "../components/character.js";
 import { C } from "../core/battle.js";
 import { closeModal, openModal } from "../components/modal.js";
 import { setScreen } from "../router.js";
@@ -112,7 +112,8 @@ export function teamPanel(s) {
       .map(
         (id) =>
           '<div class="row roster-line">' +
-          charInfo(C(id)) +
+          // charInfo(C(id)) +
+          charInfo(viewCharacter(C(id))) +
           (state.cfg.leads[s] === id ? '<span class="tag">선봉</span>' : "") +
           "</div>",
       )
@@ -125,9 +126,7 @@ export function teamPanel(s) {
     '" class="' +
     (totalHP(a) > state.cfg.caps[s] ? "red" : "green") +
     '">' +
-    fmt(totalHP(a)) +
-    " / " +
-    fmt(state.cfg.caps[s]) +
+    lineupHPLabel(a, state.cfg.caps[s]) +
     '</b></div><button data-openpick="' +
     s +
     '" ' +
@@ -232,7 +231,7 @@ export function updateSetupValidity() {
       e = $("#teamError" + s),
       sum = totalHP(state.cfg.teams[s]);
     if (h) {
-      h.textContent = fmt(sum) + " / " + fmt(state.cfg.caps[s]);
+      h.textContent = lineupHPLabel(state.cfg.teams[s], state.cfg.caps[s]);
       h.classList.toggle("red", sum > state.cfg.caps[s]);
       h.classList.toggle("green", sum <= state.cfg.caps[s]);
     }
@@ -245,7 +244,11 @@ export function setCap(s, n) {
   if (state.cfg.mode === "real") state.cfg.caps[1] = n;
   setup();
 }
+function lineupHPLabel(ids, cap) {
+  const value = ids.some((id) => C(id).hidden) ? "비공개" : fmt(totalHP(ids));
 
+  return value + " / " + fmt(cap);
+}
 export function pickTeam(s) {
   let chosen = state.cfg.teams[s].slice(),
     lead = state.cfg.leads[s],
@@ -261,9 +264,7 @@ export function pickTeam(s) {
       '">' +
       chosen.length +
       " / 3 · " +
-      fmt(totalHP(chosen)) +
-      " / " +
-      fmt(state.cfg.caps[s]) +
+      lineupHPLabel(chosen, state.cfg.caps[s]) +
       " HP</b></div>" +
       '<input id="pickSearch" placeholder="캐릭터 이름 검색" value="' +
       esc(search) +
@@ -283,7 +284,8 @@ export function pickTeam(s) {
             '" aria-pressed="' +
             (lead === chosen[i]) +
             '">' +
-            esc(C(chosen[i]).name) +
+            // esc(C(chosen[i]).name) +
+            esc(viewCharacter(C(chosen[i])).name) +
             "<br>" +
             (lead === chosen[i] ? "선봉 ✓" : "선봉 지정") +
             "</button>",
@@ -291,9 +293,7 @@ export function pickTeam(s) {
       '</div><div class="row pick-confirm-row"><b class="' +
       (totalHP(chosen) > state.cfg.caps[s] ? "red" : "green") +
       '">' +
-      fmt(totalHP(chosen)) +
-      " / " +
-      fmt(state.cfg.caps[s]) +
+      lineupHPLabel(chosen, state.cfg.caps[s]) +
       ' HP</b><button id="pickConfirm" class="primary" ' +
       (lineupError(chosen, state.cfg.caps[s]) || !chosen.includes(lead)
         ? "disabled"
@@ -305,14 +305,17 @@ export function pickTeam(s) {
     let el = $("#pickGrid");
     if (!el) return;
     let ids = available(s).filter((id) =>
-      C(id).name.replace(/\s/g, "").includes(search.trim().replace(/\s/g, "")),
+      // C(id).name.replace(/\s/g, "").includes(search.trim().replace(/\s/g, "")),
+      viewCharacter(C(id))
+        .name.replace(/\s/g, "")
+        .includes(search.trim().replace(/\s/g, "")),
     );
     function card(id) {
-      let c = C(id),
+      let c = viewCharacter(C(id)),
         yes = chosen.includes(id),
         disabled =
           !yes &&
-          (chosen.length >= 3 || totalHP(chosen) + c.hp > state.cfg.caps[s]);
+          (chosen.length >= 3 || totalHP(chosen) + C(id).hp > state.cfg.caps[s]);
       return (
         '<button data-pick="' +
         c.id +
@@ -329,8 +332,7 @@ export function pickTeam(s) {
         "<br><strong>" +
         esc(c.name) +
         "</strong><small>" +
-        fmt(c.hp) +
-        " HP" +
+        hpLabel(c.hp) +
         (yes ? " · 선택 ✓" : "") +
         "</small></span></button>"
       );

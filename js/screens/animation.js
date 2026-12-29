@@ -4,11 +4,30 @@ import { closeModal } from "../components/modal.js";
 import { renderTemplate, setScreen } from "../router.js";
 import { $, app, bind, esc, fmt, patchHTML } from "../components/dom.js";
 import { C, active, alive, cp, deploy } from "../core/battle.js";
-import { portrait, slots, tier } from "../components/character.js";
+import { portrait, slots, tier, viewCharacter, unrevealedHidden } from "../components/character.js";
 import { itemImg } from "../components/item.js";
 import { ITEMS, desc } from "../data/items.js";
 
 export const EVENT_INTERVAL = 1000;
+export const HIDDEN_REVEAL_INTERVAL = 2500;
+
+// The engine has already confirmed the initial leads. Reveal only after start.
+export function playInitialReveal(next) {
+  const final = cp(state.game);
+  const before = cp(final.p);
+  const sides = [final.first, 1 - final.first].filter(s => C(active(before[s]).id).hidden);
+  if (!sides.length) { next(); return; }
+  for (const s of sides) active(before[s]).seen = false;
+  const current = cp(before), frames = [];
+  for (const s of sides) {
+    const c = active(current[s]);
+    c.seen = true;
+    const event = { turn: final.turn, s, type: "deploy", hiddenReveal: true,
+      text: C(c.id).name + " 출전" };
+    frames.push({ event, state: cp(current) });
+  }
+  playEffects(frames, before, final, final.turn, next);
+}
 
 export function playEffects(frames, before, final, turn, next) {
   if (state.playback) throw Error("전투 효과 재생 중");
@@ -30,6 +49,14 @@ export function playEffects(frames, before, final, turn, next) {
 }
 
 export function replayFighter(p, prev, s, e) {
+  if (unrevealedHidden(active(p))) {
+    return '<div class="fighter replay-fighter stack ' + (s ? "enemy" : "") +
+      '"><span class="tag">' + (s ? "AI 상대" : "우리 팀") +
+      '</span><div class="fighter-header">' +
+      portrait(viewCharacter(C(active(p).id)), "large") +
+      '<div><h2>히든 캐릭터</h2><small>HP 비공개</small></div></div>' +
+      slots(p, s === 1) + '</div>';
+  }
   let c = active(p),
     prior = active(prev),
     d = C(c.id),
@@ -138,7 +165,7 @@ export function effectCard(e, state, prior) {
     visual = portrait(target, "event-icon dead");
     value = esc(target.name) + " 쓰러짐";
   } else if (e.type === "switch" || e.type === "deploy") {
-    title = e.type === "switch" ? "캐릭터 교체" : "캐릭터 출전";
+    title = e.hiddenReveal ? "히든 캐릭터 등장!" : e.type === "switch" ? "캐릭터 교체" : "캐릭터 출전";
     value = esc(actor.name);
     details = fmt(active(state[e.s]).hp) + " HP";
   } else if (e.type === "timeout") {
@@ -150,7 +177,7 @@ export function effectCard(e, state, prior) {
   }
   return (
     '<div class="event-card event-kind-' +
-    e.type +
+    e.type + (e.hiddenReveal ? " hidden-reveal" : "") +
     '"><div class="event-side ' +
     tone +
     '">' +
@@ -228,7 +255,7 @@ export function showEffect() {
     if (state.playback !== run) return;
     if (++run.index < run.frames.length) showEffect();
     else finishEffects();
-  }, EVENT_INTERVAL);
+  }, e.hiddenReveal ? HIDDEN_REVEAL_INTERVAL : EVENT_INTERVAL);
 }
 
 export function finishEffects() {

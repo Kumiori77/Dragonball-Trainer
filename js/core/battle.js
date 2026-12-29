@@ -1,10 +1,18 @@
 import { ITEMS } from "../data/items.js";
-import { CHARACTERS } from "../data/characters.js";
+import { CHARACTERS, formationCharacter } from "../data/characters.js";
 import { lineupError, validate } from "./rules.js";
 
 export const keys = Object.keys(ITEMS);
 
-export const C = (id) => CHARACTERS[id];
+let formationDepth = 0;
+export const C = (id) => formationDepth ? formationCharacter(id) : CHARACTERS[id];
+
+// Only for synchronous AI lineup simulations; never for actual battles.
+export function withFormationStats(fn) {
+  formationDepth++;
+  try { return fn(); }
+  finally { formationDepth--; }
+}
 
 export const cp = (x) => JSON.parse(JSON.stringify(x));
 
@@ -107,8 +115,9 @@ export function resolve(g, actions, fast = false, onEvent = null) {
       : 0;
     if (a.swap != null) {
       p.active = a.swap;
-      active(p).seen = true;
-      emit(s, C(active(p).id).name + " 교체", "switch");
+      const c = active(p), hiddenReveal = C(c.id).hidden && !c.seen;
+      c.seen = true;
+      emit(s, C(c.id).name + " 교체", "switch", { hiddenReveal: !!hiddenReveal });
     }
   }
   for (let s of order) {
@@ -204,7 +213,8 @@ export function deploy(g, s, i) {
   if (active(p).hp !== 0 || !p.team[i] || p.team[i].hp <= 0)
     throw Error("출전 불가");
   p.active = i;
-  active(p).seen = true;
+  const c = active(p), hiddenReveal = C(c.id).hidden && !c.seen;
+  c.seen = true;
   g.pending = g.p.some((q) => active(q).hp === 0);
-  event(g, s, C(active(p).id).name + " 출전", "deploy");
+  event(g, s, C(active(p).id).name + " 출전", "deploy", { hiddenReveal: !!hiddenReveal });
 }

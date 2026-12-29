@@ -4,7 +4,7 @@ import { nextSelection, preview, validate } from "../core/rules.js";
 import { C, active, keys, recoil } from "../core/battle.js";
 import { app, bind, bindAll, esc, fmt, patchHTML } from "../components/dom.js";
 import { clockText, submit } from "../core/session.js";
-import { fighter } from "../components/character.js";
+import { fighter, viewCharacter } from "../components/character.js";
 import { itemImg } from "../components/item.js";
 import { ITEMS, desc } from "../data/items.js";
 import { showLog } from "../components/modal.js";
@@ -111,7 +111,7 @@ export function renderBattle() {
       .join(""),
     selectedAction:
       state.swap != null
-        ? esc(C(p.team[state.swap].id).name) + " 교체"
+        ? esc(viewCharacter(C(p.team[state.swap].id), p.team[state.swap].seen).name) + " 교체"
         : state.items.map((k) => ITEMS[k]).join(" → ") +
             (state.skill != null
               ? (state.items.length ? " + " : "") +

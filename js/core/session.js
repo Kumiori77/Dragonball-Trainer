@@ -6,7 +6,7 @@ import { autoTeam } from "./roster.js";
 import { active, cp, makeGame, resolve } from "./battle.js";
 import { closeModal } from "../components/modal.js";
 import { result } from "../screens/result.js";
-import { playDeployment, playEffects } from "../screens/animation.js";
+import { playDeployment, playEffects, playInitialReveal } from "../screens/animation.js";
 import { deployChoice, learnPublic } from "../ai/common.js";
 import { chooseAI } from "../ai/index.js";
 import { actionsFor, validate } from "./rules.js";
@@ -82,7 +82,7 @@ export function start() {
         : state.game.config.style;
     state.game.habits = [{}, {}];
     state.game.habits4 = [{}, {}];
-    beginTurn();
+    playInitialReveal(beginTurn);
     window.scrollTo(0, 0);
   } catch (e) {
     alert(e.message);

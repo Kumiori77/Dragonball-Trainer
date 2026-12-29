@@ -6,8 +6,9 @@ function renderDex() {
 
   const sort = $("#dexSort").value;
 
-  const roster = CHARACTERS.filter((c) =>
-    c.name.replace(/\s/g, "").toLowerCase().includes(search),
+  const roster = CHARACTERS.filter(
+    (c) =>
+      !c.hidden && c.name.replace(/\s/g, "").toLowerCase().includes(search),
   ).sort((a, b) => {
     if (sort === "name") {
       return a.name.localeCompare(b.name, "ko");
@@ -108,7 +109,8 @@ function renderDex() {
     `;
 }
 
-$("#dexTotal").textContent = `총 ${CHARACTERS.length}명 · SS는 S로 표시`;
+$("#dexTotal").textContent =
+  `총 ${CHARACTERS.filter((c) => !c.hidden).length}명`;
 
 $("#dexSearch").addEventListener("input", renderDex);
 $("#dexSort").addEventListener("change", renderDex);

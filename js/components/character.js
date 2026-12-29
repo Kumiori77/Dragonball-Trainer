@@ -5,7 +5,8 @@ import { state } from "../state.js";
 import { itemImg } from "./item.js";
 import { ITEMS } from "../data/items.js";
 
-export const path = (dir, file) => "img/" + dir + "/" + encodeURIComponent(file);
+export const path = (dir, file) =>
+  "img/" + dir + "/" + encodeURIComponent(file);
 
 export const portrait = (c, cls = "") =>
   c
@@ -16,16 +17,31 @@ export const portrait = (c, cls = "") =>
       '" alt="' +
       esc(c.name) +
       '" draggable="false">'
-    : '<div class="portrait unknown ' +
-      cls +
-      '" aria-label="미출전">?</div>';
+    : '<div class="portrait unknown ' + cls + '" aria-label="미출전">?</div>';
 
 export const tier = (c) =>
-  '<span class="tag tier-' +
-  c.tier +
-  '">' +
-  displayTier(c.tier) +
-  "</span>";
+  '<span class="tag tier-' + c.tier + '">' + displayTier(c.tier) + "</span>";
+
+export function viewCharacter(c, revealed = false) {
+  if (c.hidden && !revealed) {
+    return {
+      id: c.id,
+      tier: c.tier,
+      name: "히든 캐릭터",
+      image: "hidden.png",
+      hp: null,
+      hidden: true,
+    };
+  }
+
+  return c;
+}
+
+export const hpLabel = (hp) => (hp == null ? "HP 비공개" : fmt(hp) + " HP");
+
+export const unrevealedHidden = (c) => !!C(c.id).hidden && !c.seen;
+
+export const hasUnrevealedHidden = (p) => p.team.some(unrevealedHidden);
 
 export function charInfo(c, cls = "") {
   return (
@@ -38,8 +54,8 @@ export function charInfo(c, cls = "") {
     "<b>" +
     esc(c.name) +
     "</b><small>" +
-    fmt(c.hp) +
-    " HP</small></div></div>"
+    hpLabel(c.hp) +
+    "</small></div></div>"
   );
 }
 
@@ -77,10 +93,46 @@ export function enemySkills(c, kai = false) {
 }
 
 export function slots(p, enemy, choice = null) {
-  if (choice && !enemy) return '<div class="slots">' + p.team.map((x,i) => {
-    const error = choice("swap", i).error;
-    return '<button data-swap="' + i + '" class="slot swap-card ' + (i===p.active?"on ":"") + (x.hp<=0?"dead ":"") + (state.swap===i?"selected":"") + '" aria-pressed="' + (state.swap===i) + '" ' + (error ? 'disabled title="' + esc(error) + '"' : "") + ' >' + portrait(C(x.id)) + "<span>" + esc(C(x.id).name) + "</span><small>" + fmt(x.hp) + ' HP</small><small class="slot-status ' + (state.swap===i?"orange":i===p.active?"blue":"muted") + '">' + (x.hp<=0?"사망":i===p.active?"현재 출전":state.swap===i?"✓ 교체 선택":"교체") + "</small></button>";
-  }).join("") + "</div>";
+  if (choice && !enemy)
+    return (
+      '<div class="slots">' +
+      p.team
+        .map((x, i) => {
+          const error = choice("swap", i).error;
+          const d = viewCharacter(C(x.id), x.seen);
+          return (
+            '<button data-swap="' +
+            i +
+            '" class="slot swap-card ' +
+            (i === p.active ? "on " : "") +
+            (x.hp <= 0 ? "dead " : "") +
+            (state.swap === i ? "selected" : "") +
+            '" aria-pressed="' +
+            (state.swap === i) +
+            '" ' +
+            (error ? 'disabled title="' + esc(error) + '"' : "") +
+            " >" +
+            portrait(d) +
+            "<span>" +
+            esc(d.name) +
+            "</span><small>" +
+            hpLabel(unrevealedHidden(x) ? null : x.hp) +
+            '</small><small class="slot-status ' +
+            (state.swap === i ? "orange" : i === p.active ? "blue" : "muted") +
+            '">' +
+            (x.hp <= 0
+              ? "사망"
+              : i === p.active
+                ? "현재 출전"
+                : state.swap === i
+                  ? "✓ 교체 선택"
+                  : "교체") +
+            "</small></button>"
+          );
+        })
+        .join("") +
+      "</div>"
+    );
   return (
     '<div class="slots">' +
     p.team
@@ -94,12 +146,11 @@ export function slots(p, enemy, choice = null) {
             " " +
             (i === p.active ? "on" : "") +
             '">' +
-            portrait(C(x.id)) +
+            portrait(viewCharacter(C(x.id), x.seen)) +
             "<span>" +
-            esc(C(x.id).name) +
+            esc(viewCharacter(C(x.id), x.seen).name) +
             "</span><small>" +
-            fmt(x.hp) +
-            " HP" +
+            hpLabel(unrevealedHidden(x) ? null : x.hp) +
             (x.hp <= 0 ? " · 사망" : i === p.active ? " · 출전" : "") +
             "</small></div>",
       )
@@ -137,11 +188,7 @@ export function fighter(p, enemy, choice = null) {
     (["kai", "tele", "dbl"]
       .filter((k) => p[k])
       .map(
-        (k) =>
-          '<span class="effect">' +
-          itemImg(k) +
-          esc(ITEMS[k]) +
-          "</span>",
+        (k) => '<span class="effect">' + itemImg(k) + esc(ITEMS[k]) + "</span>",
       )
       .join("") || "<small>유지 중 효과 없음</small>") +
     "</div>" +
@@ -155,9 +202,7 @@ export function fighter(p, enemy, choice = null) {
         "</b>" +
         (allSeen(p)
           ? ""
-          : " · 미출전 " +
-            p.team.filter((c) => !c.seen).length +
-            "명 비공개") +
+          : " · 미출전 " + p.team.filter((c) => !c.seen).length + "명 비공개") +
         "</small>" +
         enemySkills(c, p.kai) +
         (p.team.some((x, i) => i !== p.active && x.seen)
@@ -176,7 +221,9 @@ export function fighter(p, enemy, choice = null) {
             "</details>"
           : "")
       : "<small>팀 잔여 HP <b>" +
-        fmt(p.team.reduce((n, x) => n + x.hp, 0)) +
+        (hasUnrevealedHidden(p)
+          ? "비공개"
+          : fmt(p.team.reduce((n, x) => n + x.hp, 0))) +
         "</b></small>") +
     "</div>"
   );

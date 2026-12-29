@@ -1,5 +1,5 @@
-import { C, active, makeGame, max } from "./battle.js";
-import { CHARACTERS } from "../data/characters.js";
+import { C, active, makeGame, max, withFormationStats } from "./battle.js";
+import { CHARACTERS, formationCharacter } from "../data/characters.js";
 import { observedLineup } from "../ai/model-data.js";
 import { mixedSolve, pair, pick } from "../ai/common.js";
 import { itemError, validate } from "./rules.js";
@@ -66,8 +66,8 @@ export function validTrios(ids, cap) {
           out.push({
             ids: a,
             score:
-              hp * 0.3 +
-              a.reduce((n, id) => n + C(id).skills[2].damage, 0),
+              a.reduce((n, id) => n + formationCharacter(id).hp, 0) * 0.3 +
+              a.reduce((n, id) => n + formationCharacter(id).skills[2].damage, 0),
           });
       }
   return out;
@@ -185,14 +185,14 @@ export function autoTeam(
         ? pool.length
         : Math.min(pool.length, level === "hard" ? 100 : 500),
     team = pool[Math.floor(rng() * range)].ids;
-  let order = [0, 1, 2].sort((a, b) => C(team[b]).hp - C(team[a]).hp);
+  let order = [0, 1, 2].sort((a, b) => formationCharacter(team[b]).hp - formationCharacter(team[a]).hp);
   return [team, rng() < 0.8 ? order[0] : order[Math.floor(rng() * 3)]];
 }
 
 export const isBossId = (id) => C(id).tier === "BOSS";
 
 export function teamScore4(ids) {
-  let ds = ids.map(C),
+  let ds = ids.map(formationCharacter),
     maxHP = Math.max(...ds.map((d) => d.hp));
   let attack = (d) =>
     d.skills[2].damage -
@@ -213,7 +213,7 @@ export function teamScore4(ids) {
   );
   let shield = Math.min(...ds.map((d) => d.hp));
   return (
-    totalHP(ids) * 0.58 +
+    ds.reduce((n, d) => n + d.hp, 0) * 0.58 +
     ds.reduce((n, d) => n + attack(d) * 0.52, 0) +
     attack(main) * 0.68 +
     maxHP * 0.22 +
@@ -251,7 +251,7 @@ export function formationOpponents4(cap, mode, rng, count) {
       r = near.find((x) => !used.has(x.ids.join(","))) || r;
     used.add(r.ids.join(","));
     let strongest = r.ids
-      .map((id, j) => ({ j, hp: C(id).hp }))
+      .map((id, j) => ({ j, hp: formationCharacter(id).hp }))
       .sort((a, b) => b.hp - a.hp)[0].j;
     out.push({
       ids: r.ids,
@@ -307,19 +307,21 @@ export function formationActions4(g, s) {
 }
 
 export function formationTrial4(team, lead, enemy, index, depth) {
-  let g = makeGame(team, enemy.ids, lead, enemy.lead, index % 2 === 0);
-  for (let t = 0; t < depth && g.winner === null; t++) {
-    advance4(g);
-    let a = formationActions4(g, 0),
-      b = formationActions4(g, 1);
-    let states = a.map((x) => b.map((y) => pair(g, 0, x, y))),
-      M = states.map((row) => row.map((h) => position4(h, 0)));
-    let sol = mixedSolve(M, 16);
-    let i = sol.a.indexOf(Math.max(...sol.a)),
-      j = sol.b.indexOf(Math.max(...sol.b));
-    g = states[i][j];
-  }
-  return position4(g, 0);
+  return withFormationStats(() => {
+    let g = makeGame(team, enemy.ids, lead, enemy.lead, index % 2 === 0);
+    for (let t = 0; t < depth && g.winner === null; t++) {
+      advance4(g);
+      let a = formationActions4(g, 0),
+        b = formationActions4(g, 1);
+      let states = a.map((x) => b.map((y) => pair(g, 0, x, y))),
+        M = states.map((row) => row.map((h) => position4(h, 0)));
+      let sol = mixedSolve(M, 16);
+      let i = sol.a.indexOf(Math.max(...sol.a)),
+        j = sol.b.indexOf(Math.max(...sol.b));
+      g = states[i][j];
+    }
+    return position4(g, 0);
+  });
 }
 
 export function autoTeam4(ids, cap, level, rng = Math.random, options = {}) {
@@ -351,7 +353,7 @@ export function autoTeam4(ids, cap, level, rng = Math.random, options = {}) {
   for (let r of ranked.slice(0, 80)) {
     if (candidates.length >= (level === "hard" ? 10 : 6)) break;
     let lead = r.ids.reduce((a, b) =>
-      C(a).skills[2].damage >= C(b).skills[2].damage ? a : b,
+      formationCharacter(a).skills[2].damage >= formationCharacter(b).skills[2].damage ? a : b,
     );
     if (!candidates.some((x) => x.ids.includes(lead))) add(r);
   }
